@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/SynthesisLab/LTLf_Learning_Benchmarks/LTL/schema.json",
+  "$id": "https://github.com/SynthesisLab/LTL_and_LTLf_Learning_Benchmarks/LTL/schema.json",
   "title": "LTL learning instance (lasso traces), format 2.0",
   "type": "object",
   "required": [

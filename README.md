@@ -1,15 +1,26 @@
-# $\mathsf{LTL}_f$-Learning Benchmarks
+# $\mathsf{LTL}$ and $\mathsf{LTL}_f$ Learning Benchmarks
 
-This repository contains $10$ families of $\mathsf{LTL}_f$-learning benchmarks.
-We include scripts to generate instances for all families, with many parameters that allow generating instances with various numbers of traces and trace lengths.
+This repository contains two benchmark suites for learning temporal logic formulas from positive and negative traces: one for $\mathsf{LTL}_f$, on finite traces, and one for $\mathsf{LTL}$, on infinite traces.
 
-There are over 15,000 $\mathsf{LTL}_f$-learning problems, which amount to 2 GB in total, but only about 100 MB in zipped format. We include the `.zip` file with all instances as a [release asset](https://github.com/SynthesisLab/LTLf_Learning_Benchmarks/releases/tag/benchmark).
+| | Finite traces ($\mathsf{LTL}_f$) | Infinite traces ($\mathsf{LTL}$) |
+|---|---|---|
+| Traces | finite words | lassos, that is, ultimately periodic words given by a prefix and a cycle |
+| Families | 10 | 7 |
+| Instances | over 15,000 | 1,530 |
+| Scripts | [`sample.py`](./sample.py), [`Fixed_Formulas`](./Fixed_Formulas), [`Generating_Instances`](./Generating_Instances), [`Generating_Formulas`](./Generating_Formulas) | [`LTL`](./LTL) |
+| Documentation | [this file](#finite-traces) | [`LTL/README.md`](./LTL/README.md) |
+| Download | release [`benchmark`](https://github.com/SynthesisLab/LTL_and_LTLf_Learning_Benchmarks/releases/tag/benchmark) | release [`ltl-v1.0`](https://github.com/SynthesisLab/LTL_and_LTLf_Learning_Benchmarks/releases/tag/ltl-v1.0) |
 
-The instances of both suites (LTLf and LTL), together with a snapshot of the source code, are archived on Zenodo: [doi:10.5281/zenodo.25283844](https://doi.org/10.5281/zenodo.25283844).
+For both suites, we include the scripts to generate the instances, with many parameters that allow generating instances with various numbers of traces and trace lengths.
+The instances of both suites, together with a snapshot of the source code, are archived on Zenodo: [doi:10.5281/zenodo.25283844](https://doi.org/10.5281/zenodo.25283844).
 
-This benchmark suite was introduced in the paper [*LTLf Learning Meets Boolean Set Cover*](https://arxiv.org/abs/2509.24616) by Gabriel Bathie, Nathanaël Fijalkow, Théo Matricon, Baptiste Mouillon, and Pierre Vandenhove and published in the proceedings of [TACAS 2026](https://etaps.org/2026/conferences/tacas/). The benchmarks were used to evaluate the tool [Bolt](https://github.com/SynthesisLab/Bolt).
+The $\mathsf{LTL}_f$ suite was introduced in the paper [*LTLf Learning Meets Boolean Set Cover*](https://arxiv.org/abs/2509.24616) by Gabriel Bathie, Nathanaël Fijalkow, Théo Matricon, Baptiste Mouillon, and Pierre Vandenhove and published in the proceedings of [TACAS 2026](https://etaps.org/2026/conferences/tacas/). The $\mathsf{LTL}$ suite was added later, on the same model. The benchmarks were used to evaluate the tool [Bolt](https://github.com/SynthesisLab/Bolt).
 
-## Format
+## Finite traces
+
+The $\mathsf{LTL}_f$ suite has $10$ families and over 15,000 learning problems, which amount to 2 GB in total, but only about 100 MB in zipped format.
+
+### Format
 
 The benchmark files are structured in JSON format, with each file representing a learning problem.
 Each problem provides a set of positive and negative traces under the keys `positive_traces` and `negative_traces` respectively.
@@ -59,7 +70,7 @@ Additional metadata such as `number_traces`, `number_positive_traces`, `number_n
 }
 ```
 
-## Sampling
+### Sampling
 
 The main script is [`sample.py`](./sample.py).
 It takes as an input a semicolon-separated text file (such as [this one](./Fixed_Formulas/absence1.txt)) with four fields: `formula`;`atomic_propositions`;`name`;`source`.
@@ -76,8 +87,9 @@ The output is written to a file named `{file_name}_{nb_traces}_{length}_{seed}.j
 The script [`sample.py`](./sample.py) uses the [Spot model-checker](https://spot.lre.epita.fr/) to compile $\mathsf{LTL}_f$ formulas into a deterministic automaton.
 To use it, you need to install Spot and its Python bindings (as well as the Python bindings to the BDD library [BuDDy](https://buddy.sourceforge.net/manual/main.html), which is automatically installed along with Spot's Python bindings).
 
-## Structure of this repository
-The three folders in this repository all contain scripts to generate formulas and instances, combining various benchmarks from the literature in a unified format (as well as new benchmarks introduced in our paper).
+### Families
+
+The three folders [`Fixed_Formulas`](./Fixed_Formulas), [`Generating_Instances`](./Generating_Instances), and [`Generating_Formulas`](./Generating_Formulas) contain scripts to generate formulas and instances, combining various benchmarks from the literature in a unified format (as well as new benchmarks introduced in our paper).
 We describe the content and source for each class of formulas/instances in these folders below.
 
 * [`Fixed_Formulas`](./Fixed_Formulas):
@@ -101,16 +113,24 @@ We describe the content and source for each class of formulas/instances in these
 	- `X = SingleCounter`, `X = DoubleCounter`, and `X = Nim` all come from the [finite-synthesis-datasets](https://github.com/whitemech/finite-synthesis-datasets) repository, itself combining benchmarks from various sources,
 	- `X = RandomConjunctsFromBasis` reproduces benchmarks from [Symbolic LTLf Synthesis](https://arxiv.org/abs/1705.08426), inspired by [Improved Automata Generation for Linear Temporal Logic](https://link.springer.com/chapter/10.1007/3-540-48683-6_23).
 
-## LTL on infinite traces
+## Infinite traces
 
-The folder [`LTL/`](LTL/) contains a benchmark for learning LTL formulas from infinite (lasso-shaped) traces, built on the same model, with its own format specification (version 2.0), generator and verification script. See [`LTL/README.md`](LTL/README.md).
+The $\mathsf{LTL}$ suite has $7$ families and 1,530 learning problems. The traces are lassos: each trace has a `prefix` and a `cycle`, and represents the infinite word obtained by reading the prefix once and then repeating the cycle forever. For instance,
+
+```json
+{"prefix": {"a0": [0, 1]}, "cycle": {"a0": [1]}}
+```
+
+denotes the trace $01(1)^\omega$. In the instance files, `trace_type` is `"infinite"`, whereas it is `"finite"` in the $\mathsf{LTL}_f$ suite.
+
+The families are specification patterns, recurrence and persistence properties, random combinations of these, ordered sequences, and Hamming instances. The folder [`LTL`](./LTL) contains the generator, the format specification (version 2.0), the verification script, and a manifest of all instances. See [`LTL/README.md`](./LTL/README.md) for the details, including the differences with the $\mathsf{LTL}_f$ suite.
 
 ## Corrections
 
-The `OrderedSequence` instances first released had one closing parenthesis too many in
+The `OrderedSequence` instances of the $\mathsf{LTL}_f$ suite first released had one closing parenthesis too many in
 `generating_formula` and `smallest_known_formula` (for example `a1 U (a0))`), so the formulas
 did not parse. The generator `Generating_Instances/gen_orderedsequence.py` is fixed, and the
-2160 `OrderedSequence` files of the release asset are corrected: only those two fields
+2160 `OrderedSequence` files of the release asset `benchmark` are corrected: only those two fields
 changed, by removing the surplus parenthesis, and every corrected formula was checked to
 accept all positive traces and reject all negative ones.
 
